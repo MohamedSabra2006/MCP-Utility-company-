@@ -86,12 +86,17 @@ MCP-Utility-company/
     ├── query.sql                      # Common audit & inspection queries
     └── ERD.png                        # Entity Relationship Diagram
 ```
+## 🌐 MCP Protocol Features & Implementation
 
-🌐 MCP Protocol Features & ImplementationProtocol FeatureImplementation LocationOperational RoleCapability Negotiationagent_client.pyHandshakes during initialization to verify server support for sampling & elicitation before invoking write operations.Dynamic Notificationsagent_client.py, security.pyUpdates active tool list dynamically via tools/list_changed when user session role is elevated.Human-in-the-Loop Elicitationmcp_tools.py, agent_client.pyPauses risky disconnection calls to require explicit human supervisor passcode input when a protected flag is detected.Model Samplingsampling_handler.pyDelegates medical report summarization and rationale validation safely back to client LLM callbacks.Read-Only Resourcesmcp_resources.pyExposes Law 87/2015 guidelines as read-only static URIs (law87://egypt-era/disconnection-policy).Parameterized Promptsmcp_prompts.pyProvides audited prompt templates (audit_district_disconnections) for uniform compliance inspection.Progress Trackingmcp_tools.pyEmits intermediate progress notifications during batch delinquent account audits.Transport Evaluationmain_pipeline.pySupports both local stdio IPC transport and remote Streamable HTTP endpoints.🛡️ Guardrails & Intelligence Architecture1. Zone-Based Context Pruning (context_eval/)Prevents context window overflow while preserving mission-critical audit metadata:Protected System Prompt: Preserves core system guidelines and agent identity.Scratchpad Memory: Retains target district details and medical flag tracking (NC-MTR-30012).Pruned History: Trims older conversational turns dynamically to fit maximum token budgets.2. Grounded Answer Verification (agent/grounded_reflect.py)Applies a strict 3-step guardrail prior to handing back RAG responses:Drafting: Generates an initial answer from top retrieved context chunks.Critique Step: Asks the model whether every claim is supported by context (PASS or FAIL).Hard-Capped Single Retry: On FAIL, reformulates the search query and retries exactly once. If it still fails, the agent reports an ungrounded answer rather than hallucinating.💻 Setup & Execution Guide1. PrerequisitesPython 3.10+Install dependencies:PowerShellpip install mcp pydantic langchain-mcp-adapters
-2. Environment ConfigurationCreate a .env file in the root directory:Code snippetNCEDC_ENV=development
-LOG_LEVEL=INFO
-NCEDC_SUPERVISOR_PASSCODE=NCEDC-SECURE-2026
-3. Run the Full MCP System PipelineExecute the main pipeline demo to see capability negotiation, resource reading, role elevation, context pruning, and elicitation in action:PowerShellpython agent/main_pipeline.py
-To run over Streamable HTTP transport:PowerShellpython agent/main_pipeline.py --http
-4. Run Grounding Guardrail DemoTo test the standalone Option B grounding check guardrail:PowerShellpython agent/grounded_reflect.py
-5. Run Context & Retrieval EvaluationsTo run context strategy benchmarks or RAG retrieval evaluations:PowerShellpython MCP_final/context_eval/run_context_eval.py
+| Protocol Feature | Implementation Location | Operational Role |
+| :--- | :--- | :--- |
+| **Capability Negotiation** | `agent_client.py` | Handshakes during initialization to verify server support for sampling & elicitation before invoking write operations. |
+| **Dynamic Notifications** | `agent_client.py`, `security.py` | Updates active tool list dynamically via `tools/list_changed` when user session role is elevated. |
+| **Human-in-the-Loop Elicitation** | `mcp_tools.py`, `agent_client.py` | Pauses risky disconnection calls to require explicit human supervisor passcode input when a protected flag is detected. |
+| **Model Sampling** | `sampling_handler.py` | Delegates medical report summarization and rationale validation safely back to client LLM callbacks. |
+| **Read-Only Resources** | `mcp_resources.py` | Exposes Law 87/2015 guidelines as read-only static URIs (`law87://egypt-era/disconnection-policy`). |
+| **Parameterized Prompts** | `mcp_prompts.py` | Provides audited prompt templates (`audit_district_disconnections`) for uniform compliance inspection. |
+| **Progress Tracking** | `mcp_tools.py` | Emits intermediate progress notifications during batch delinquent account audits. |
+| **Transport Evaluation** | `main_pipeline.py` | Supports both local **stdio** IPC transport and remote **Streamable HTTP** endpoints. |
+
+---
