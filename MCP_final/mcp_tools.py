@@ -163,19 +163,35 @@ DB_CONFIG = {
     "trusted_connection": "yes"
 }
 
-def get_db_connection():
-    conn_str = (
-        f"DRIVER={DB_CONFIG['driver']};"
-        f"SERVER={DB_CONFIG['server']};"
-        f"DATABASE={DB_CONFIG['database']};"
-        f"Trusted_Connection={DB_CONFIG['trusted_connection']};"
-    )
-    return pyodbc.connect(conn_str)
-
 class SupervisorOverrideRequest(BaseModel):
     override_code: str = Field(
         description="Supervisor Override Code (e.g., SUP-OVERRIDE-99) or type 'CANCEL'"
     )
+
+def get_db_connection():
+    """Detects available ODBC drivers automatically with fallback."""
+    available_drivers = pyodbc.drivers()
+    preferred_drivers = [
+        "ODBC Driver 18 for SQL Server",
+        "ODBC Driver 17 for SQL Server",
+        "SQL Server Native Client 11.0",
+        "SQL Server"
+    ]
+    
+    driver = next((d for d in preferred_drivers if d in available_drivers), None)
+    if not driver:
+        driver = available_drivers[0] if available_drivers else "SQL Server"
+
+    extra_params = ";TrustServerCertificate=yes" if "18" in driver else ""
+
+    conn_str = (
+        f"DRIVER={{{driver}}};"
+        f"SERVER=DESKTOP-S34C1RS\\SQLEXPRESS;"
+        f"DATABASE=Utility_company;"
+        f"Trusted_Connection=yes"
+        f"{extra_params};"
+    )
+    return pyodbc.connect(conn_str)
 
 def evaluate_grounded_safety(meter_id: str, note: str = "") -> dict:
     """Evaluates payload against Law 87 medical exemption & protected account rules."""
