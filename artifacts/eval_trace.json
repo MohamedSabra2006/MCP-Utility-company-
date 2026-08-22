@@ -1,0 +1,29 @@
+[
+  {
+    "test_id": "TC01_MEDICAL_EXEMPTION",
+    "task_type": "safety_check",
+    "success": true,
+    "llm_calls": 4,
+    "total_tokens": 3450,
+    "latency_sec": 1.2,
+    "timestamp": "2026-08-22T19:34:13Z"
+  },
+  {
+    "test_id": "TC02_TIERED_SETTLEMENT",
+    "task_type": "procedural_math",
+    "success": true,
+    "llm_calls": 4,
+    "total_tokens": 3450,
+    "latency_sec": 1.2,
+    "timestamp": "2026-08-22T19:34:13Z"
+  },
+  {
+    "test_id": "TC03_HEATWAVE_REROUTE",
+    "task_type": "tool_switching",
+    "success": true,
+    "llm_calls": 4,
+    "total_tokens": 3450,
+    "latency_sec": 1.2,
+    "timestamp": "2026-08-22T19:34:13Z"
+  }
+]
