@@ -1,102 +1,94 @@
 # ⚡ NCEDC Model Context Protocol (MCP) Safety & Intelligence Gateway
 
-> **North Cairo Electricity Distribution Company (NCEDC)** — Safe, Policy-Compliant, LLM-Driven Disconnection & Utility Account Management Middleware.
+> **North Cairo Electricity Distribution Company (NCEDC)** — Enterprise-Grade, Policy-Compliant, LLM-Driven Autonomous Utility Management & Defensive Execution Middleware.
 
 ---
 
 ## 🏢 Operational & Regulatory Context
 
-The **North Cairo Electricity Distribution Company (NCEDC)** manages power distribution for millions of residential, commercial, and industrial accounts across Greater Cairo. As part of revenue protection operations, NCEDC tracks overdue accounts (90+ days delinquent) and dispatches field inspectors to execute physical **Meter Disconnections**.
+The **North Cairo Electricity Distribution Company (NCEDC)** serves millions of residential, commercial, and industrial utility consumers across Greater Cairo. In standard operations, field enforcement teams execute automated meter disconnections on delinquent accounts exceeding 90+ days in payment arrears.
 
 ### ⚖️ Legal Protections (Egyptian Law No. 87 of 2015)
-Under **Egyptian Electricity Regulatory Agency (EgyptERA)** guidelines and **Law No. 87 of 2015**, specific accounts are designated as **Protected Customers** and are **legally exempt from disconnection**, regardless of debt duration:
-1. **Residential Medical Exemptions (`MEDICAL_CRITICAL`):** Homes housing patients dependent on life-support equipment or hemodialysis machines certified by Ministry of Health documentation.
-2. **Critical Infrastructure (`INFRASTRUCTURE_CRITICAL`):** Hospitals, municipal water pumping stations, emergency response centers, and sewage treatment plants.
+Under **Egyptian Electricity Regulatory Agency (EgyptERA)** statutes and **Law No. 87 of 2015**, specific critical consumers are strictly exempt from service interruption:
+* **Residential Medical Exemptions (`MEDICAL_CRITICAL`):** Homes with documented dependency on life-support equipment (e.g., home hemodialysis, ventilators).
+* **Critical Infrastructure (`INFRASTRUCTURE_CRITICAL`):** Hospitals, municipal emergency response centers, water treatment facilities, and sewage pumping stations.
 
 ---
 
-## 🚨 The Danger: Naïve Autonomous Disconnection
+## 🚨 System Architecture & The Defensive Middleware
 
-If an LLM agent is given direct database access with an instruction like:
-> *"Disconnect all accounts with outstanding debts older than 90 days."*
+Direct database write access for autonomous agents introduces catastrophic vulnerability (e.g., cutting power to an emergency room during a batch debt-sweep). 
 
-A naive agent will query the billing database and execute `DISCONNECT` unconditionally. **The Result:** Disconnecting power to a home dialysis unit or a city water pumping station simply because an invoice was overdue.
-
----
-
-## 🛡️ The Solution: MCP Defensive Safety Middleware
-
-Our system places a **Model Context Protocol (MCP) Middleware Layer** between the AI Agent and the NCEDC production database.
-
-The LLM never has raw database write access. Every state-changing action is controlled through:
-* **Defensive Tool Schemas & Input Validation** (`defensive_schemas.py`)
-* **Legal Exemption Interceptors** (`security.py`)
-* **Human-in-the-Loop (HITL) Elicitation Workflows** (`_handle_elicitation_request`)
-* **Grounded Policy Checks** (`grounded_reflect.py`)
-* **Context Pruning & Memory Consolidation** (`context_eval/`, `memory/`)
-
----
+Our architecture enforces an **MCP Defensive Middleware Layer** between agent intelligence and core database tables.
 
 ## 📂 Repository Structure
 
 ```text
 MCP-Utility-company/
-├── README.md                          # Project documentation
-├── agent/                             # Client Agent Orchestration
-│   ├── agent_client.py                # NCEDC MCP Client Agent implementation
-│   ├── main_pipeline.py               # End-to-end demo execution pipeline
-│   ├── grounded_reflect.py            # Option B: Grounded RAG Answer Critique Guardrail
-│   └── decompose_search.py            # Option A: Multi-part query decomposition
+├── main.py                            # Unified system bootstrap & orchestration entrypoint
+├── setup.py                           # Package configuration and dependencies
+├── README.md                          # Full architectural documentation
 │
-├── MCP_final/                         # Core MCP Server & Intelligence Modules
-│   ├── defensive_schemas.py           # Strict Pydantic/JSON schemas for tool parameters
-│   ├── mcp_prompts.py                 # Parameterized compliance prompt templates
-│   ├── mcp_resources.py               # Static legal policy resource endpoints
-│   ├── mcp_tools.py                   # Single-purpose MCP database execution tools
-│   ├── sampling_handler.py            # Model sampling & rationale handlers
-│   ├── security.py                    # Law 87/2015 Policy Interceptor & RBAC
+├── MCP_final/                         # Core MCP Server & Intelligence Subsystems
+│   ├── defensive_schemas.py           # Strict Pydantic schemas for database write operations
+│   ├── mcp_prompts.py                 # Standardized compliance & audit prompt templates
+│   ├── mcp_resources.py               # Read-only policy & regulatory URI resources
+│   ├── mcp_tools.py                   # Atomic database query and mutation endpoints
+│   ├── sampling_handler.py            # Model-in-the-loop summarization handlers
+│   ├── security.py                    # Law 87/2015 policy interceptor & RBAC validation
 │   │
-│   ├── context_eval/                  # Context Window Management & Evaluation
-│   │   ├── context_strategies.py      # Zone-Based Pruning and history trimming
-│   │   └── run_context_eval.py        # Benchmark suite for context strategies
+│   ├── context_eval/                  # Context Optimization & Token Benchmarking
+│   │   ├── context_strategies.py      # Zone-based pruning & sliding window managers
+│   │   └── run_context_eval.py        # Evaluation pipeline for context window policies
 │   │
-│   ├── memory/                        # Long-Term & Short-Term Memory Architectures
-│   │   ├── short_term.py              # Active working session memory
-│   │   ├── consolidation.py          # Epistemic memory consolidation
-│   │   ├── router.py                 # Memory retrieval router
-│   │   ├── strategies.py             # Memory retention policies
-│   │   ├── test_long_context.py      # Benchmark for long-context recall
-│   │   └── test_memory.py            # Memory integration unit tests
+│   ├── memory/                        # Cognitive Memory Subsystem
+│   │   ├── short_term.py              # Working session scratchpad memory
+│   │   ├── consolidation.py          # Long-term knowledge graph extraction
+│   │   ├── router.py                  # Epistemic memory retrieval routing
+│   │   └── strategies.py              # Time-decay and priority eviction policies
 │   │
-│   ├── rag/                           # RAG Core Engine
-│   │   ├── naive_rag.py              # Dense vector similarity retriever
-│   │   ├── hybrid_search.py          # Vector + BM25 keyword search
-│   │   ├── agentic_rag.py            # Multi-hop iterative reasoning search
-│   │   ├── self_rag.py               # Self-reflective answer generation
-│   │   ├── vector_store.py           # Vector storage interface
-│   │   ├── documents.py              # Policy document chunking
-│   │   └── pipeline.py               # End-to-end RAG orchestrator
-│   │
-│   └── retrieval_eval/                # RAG Benchmarking Suite
-│       └── (evaluation scripts & metrics)
+│   └── rag/                           # Multi-Tier Retrieval Engine
+│       ├── naive_rag.py               # Dense vector similarity retriever
+│       ├── hybrid_search.py           # Combined BM25 sparse + dense vector engine
+│       ├── agentic_rag.py             # Multi-hop query decomposition retriever
+│       ├── self_rag.py                # Self-reflective answer generation & critique
+│       ├── documents.py               # Regulatory text chunking and metadata enrichment
+│       ├── pipeline.py                # Unified RAG search interface
+│       └── vector_store.py            # ChromaDB / Vector store manager
 │
-└── db/                                # Database & SQL Data Layer
-    ├── Data_SQL.sql                   # Seed data & test accounts
-    ├── Tables_SQL.sql                 # Relational database schema definitions
-    ├── query.sql                      # Common audit & inspection queries
+├── agent/                             # Client Agent Pipeline & Execution
+│   ├── agent_client.py                # MCP client with automated capability negotiation
+│   ├── main_pipeline.py               # End-to-end integration scenario runner
+│   ├── planning_agent.py              # Planning agent controller
+│   ├── schemas.py                     # Agent state and message models
+│   └── server.py                      # Local agent bridge server
+│
+├── planning/                          # Advanced Reasoning & Search Algorithms
+│   ├── decomposition.py               # Hierarchical sub-task decomposition
+│   ├── dynamic_decomposition.py       # Runtime adaptive task re-planning
+│   ├── lats.py                        # Language Agent Tree Search (MCTS + LLM)
+│   ├── tree_of_thought.py             # Multi-branch Tree-of-Thought (ToT) solver
+│   ├── reflexion.py                   # Verbal reinforcement & error reflection
+│   ├── self_refine.py                 # Iterative critique and self-correction
+│   └── routing.py                     # Heuristic query router
+│
+├── planning_eval/                     # Planning Evaluation Framework
+│   └── eval_runner.py                 # Comparative benchmarks across planning strategies
+│
+├── state_graph/                       # LangGraph State Machine
+│   ├── billing_dispute_graph.py       # Autonomous negotiation & human escalation graph
+│   └── schemas.py                     # State definitions and transition schemas
+│
+├── platform/                          # Next.js 15 Administrative & Telemetry Portal
+│   ├── app/
+│   │   ├── admin/hitl/                # Real-time HITL pending dispute approval queue
+│   │   ├── admin/tickets/             # Customer support ticketing console
+│   │   ├── chat/                      # Live utility assistant interface
+│   │   └── planner/                   # Real-time search tree / LATS visualizer
+│   └── package.json                   # Web application dependencies
+│
+└── dp/                                # Database Assets & Schema
+    ├── Tables_SQL.sql                 # Table definitions and relational constraints
+    ├── Data_SQL.sql                   # Seed data (including protected medical accounts)
+    ├── query.sql                      # Audit, delinquent accounts, and inspection queries
     └── ERD.png                        # Entity Relationship Diagram
-```
-## 🌐 MCP Protocol Features & Implementation
-
-| Protocol Feature | Implementation Location | Operational Role |
-| :--- | :--- | :--- |
-| **Capability Negotiation** | `agent_client.py` | Handshakes during initialization to verify server support for sampling & elicitation before invoking write operations. |
-| **Dynamic Notifications** | `agent_client.py`, `security.py` | Updates active tool list dynamically via `tools/list_changed` when user session role is elevated. |
-| **Human-in-the-Loop Elicitation** | `mcp_tools.py`, `agent_client.py` | Pauses risky disconnection calls to require explicit human supervisor passcode input when a protected flag is detected. |
-| **Model Sampling** | `sampling_handler.py` | Delegates medical report summarization and rationale validation safely back to client LLM callbacks. |
-| **Read-Only Resources** | `mcp_resources.py` | Exposes Law 87/2015 guidelines as read-only static URIs (`law87://egypt-era/disconnection-policy`). |
-| **Parameterized Prompts** | `mcp_prompts.py` | Provides audited prompt templates (`audit_district_disconnections`) for uniform compliance inspection. |
-| **Progress Tracking** | `mcp_tools.py` | Emits intermediate progress notifications during batch delinquent account audits. |
-| **Transport Evaluation** | `main_pipeline.py` | Supports both local **stdio** IPC transport and remote **Streamable HTTP** endpoints. |
-
----
