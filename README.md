@@ -92,3 +92,62 @@ MCP-Utility-company/
     ├── Data_SQL.sql                   # Seed data (including protected medical accounts)
     ├── query.sql                      # Audit, delinquent accounts, and inspection queries
     └── ERD.png                        # Entity Relationship Diagram
+```
+## System Architecture & Execution Guide
+
+### 1. Prerequisites & Environment Setup
+Clone the repository and install required Python and Node.js dependencies:
+
+```powershell
+# Python Dependencies
+pip install fastapi uvicorn mcp langgraph langchain-core pyodbc pydantic httpx
+
+# Web Platform Dependencies
+cd platform
+npm install
+cd ..
+```
+2. Running the Live System
+Step 1: Start the Backend Gateway
+Starts the FastAPI API handling web platform routing, Tree-of-Thoughts auditing, and LATS simulation dispatching:
+
+PowerShell
+python main.py
+API Gateway running at http://localhost:8000
+
+Step 2: Start the Next.js Frontend Dashboard
+PowerShell
+cd platform
+npm run dev
+Interactive dashboard running at http://localhost:3000
+
+3. StateGraph Workflows & Autonomous Engines
+Execute individual multi-agent graph workflows directly from the project root:
+
+Workflow 1: Billing & Tariff Dispute Resolution (Tree-of-Thoughts / HITL)
+
+PowerShell
+python state_graph/billing_dispute_graph.py
+Workflow 2: Grid Outage & SCADA Incident Handling
+
+PowerShell
+python state_graph/test_outage_resilience.py
+Workflow 3: LATS Power Priority & Islanding Planner
+
+PowerShell
+python state_graph/priority_power_lats.py
+4. Benchmarking & Quantitative Evaluations
+Run the built-in evaluation suites for retrieval, context pruning, and search planning:
+
+Planning Algorithms Evaluation (LATS vs. ToT vs. Reflexion):
+
+PowerShell
+python planning_eval/eval_runner.py
+Legal RAG Retrieval Benchmark (EgyptERA Law 87):
+
+PowerShell
+python MCP_final/retrieval_eval/run_retrieval_eval.py
+Context Window Pruning & Compaction Evaluation:
+
+PowerShell
+python MCP_final/context_eval/run_context_eval.py
