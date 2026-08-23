@@ -96,58 +96,74 @@ MCP-Utility-company/
 ## System Architecture & Execution Guide
 
 ### 1. Prerequisites & Environment Setup
-Clone the repository and install required Python and Node.js dependencies:
 
-```powershell
-# Python Dependencies
+Clone the repository and install the dependencies:
+
+```bash
 pip install fastapi uvicorn mcp langgraph langchain-core pyodbc pydantic httpx
+```
 
-# Web Platform Dependencies
+```bash
 cd platform
 npm install
 cd ..
 ```
-2. Running the Live System
-Step 1: Start the Backend Gateway
-Starts the FastAPI API handling web platform routing, Tree-of-Thoughts auditing, and LATS simulation dispatching:
 
-PowerShell
+---
+
+### 2. Running the Live System
+
+**Step 1: Start Backend Gateway**
+```bash
 python main.py
-API Gateway running at http://localhost:8000
+```
+> API Gateway running at `http://localhost:8000`
 
-Step 2: Start the Next.js Frontend Dashboard
-PowerShell
+**Step 2: Start Frontend Platform**
+```bash
 cd platform
 npm run dev
-Interactive dashboard running at http://localhost:3000
+```
+> Interactive UI dashboard running at `http://localhost:3000`
 
-3. StateGraph Workflows & Autonomous Engines
-Execute individual multi-agent graph workflows directly from the project root:
+---
 
-Workflow 1: Billing & Tariff Dispute Resolution (Tree-of-Thoughts / HITL)
+### 3. StateGraph Autonomous Workflows
 
-PowerShell
-python state_graph/billing_dispute_graph.py
-Workflow 2: Grid Outage & SCADA Incident Handling
+Run the individual LangGraph state machines directly:
 
-PowerShell
-python state_graph/test_outage_resilience.py
-Workflow 3: LATS Power Priority & Islanding Planner
+* **Billing & Tariff Dispute Graph (Tree-of-Thoughts / HITL):**
+  ```bash
+  python state_graph/billing_dispute_graph.py
+  ```
 
-PowerShell
-python state_graph/priority_power_lats.py
-4. Benchmarking & Quantitative Evaluations
-Run the built-in evaluation suites for retrieval, context pruning, and search planning:
+* **Grid Outage & Incident Handling Graph:**
+  ```bash
+  python state_graph/test_outage_resilience.py
+  ```
 
-Planning Algorithms Evaluation (LATS vs. ToT vs. Reflexion):
+* **LATS Priority Power Restoration Graph:**
+  ```bash
+  python state_graph/priority_power_lats.py
+  ```
 
-PowerShell
-python planning_eval/eval_runner.py
-Legal RAG Retrieval Benchmark (EgyptERA Law 87):
+---
 
-PowerShell
-python MCP_final/retrieval_eval/run_retrieval_eval.py
-Context Window Pruning & Compaction Evaluation:
+### 4. Benchmarking & Evaluations
 
-PowerShell
-python MCP_final/context_eval/run_context_eval.py
+Run the quantitative evaluation suites:
+
+* **Planning Algorithms Evaluation (LATS vs. ToT vs. Reflexion):**
+  ```bash
+  python planning_eval/eval_runner.py
+  ```
+
+* **Legal RAG Retrieval Benchmark (EgyptERA Law 87):**
+  ```bash
+  python MCP_final/retrieval_eval/run_retrieval_eval.py
+  ```
+
+* **Context Window Compaction Evaluation:**
+  ```bash
+  python MCP_final/context_eval/run_context_eval.py
+  ```
