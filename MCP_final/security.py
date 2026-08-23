@@ -1,24 +1,43 @@
 """
-Server-side Authorization and Permission Layer
+security.py
+Authorization & Role-Based Access Control (RBAC) for Grid Operations.
 """
-from typing import Dict, Any
+from typing import Dict, Any, List
 
-ALLOWED_ROLES_FOR_WRITE = ["DISPATCHER", "DISTRICT_SUPERVISOR", "SYS_ADMIN"]
-ALLOWED_ROLES_FOR_READ = ["AUDITOR", "DISPATCHER", "DISTRICT_SUPERVISOR", "SYS_ADMIN"]
+# Role Permissions Mapping
+ROLE_PERMISSIONS: Dict[str, List[str]] = {
+    "VIEWER": ["ping_smart_meter_telemetry"],
+    "FIELD_TECH": ["ping_smart_meter_telemetry", "process_field_crew_webhook"],
+    "DISPATCHER": ["ping_smart_meter_telemetry", "process_field_crew_webhook", "request_high_voltage_circuit_isolation"],
+    "GRID_OPERATOR": ["ping_smart_meter_telemetry", "process_field_crew_webhook", "request_high_voltage_circuit_isolation", "override_circuit_lockout"]
+}
 
 
-def verify_user_authorization(session_context: Dict[str, Any], action_type: str) -> tuple[bool, str]:
+class SecurityContext:
+    def __init__(self, user_id: str, roles: List[str]):
+        self.user_id = user_id
+        self.roles = roles
+
+    def authorize_action(self, action_name: str) -> bool:
+        """Verifies if user's roles permit performing the specified grid action."""
+        for role in self.roles:
+            allowed_actions = ROLE_PERMISSIONS.get(role, [])
+            if action_name in allowed_actions:
+                return True
+        return False
+
+
+def validate_grid_security(user_id: str, roles: List[str], required_action: str) -> Dict[str, Any]:
     """
-    Performs server-side permission checks on the active user session.
+    Validation helper to enforce security authorization prior to executing high-voltage actions.
     """
-    user_role = session_context.get("user_role", "GUEST").upper()
-    username = session_context.get("username", "Unknown")
-
-    if action_type == "WRITE":
-        if user_role not in ALLOWED_ROLES_FOR_WRITE:
-            return False, f"Access Denied: Role '{user_role}' for user '{username}' lacks WRITE privileges (DISPATCH_WRITE required)."
-    elif action_type == "READ":
-        if user_role not in ALLOWED_ROLES_FOR_READ:
-            return False, f"Access Denied: Role '{user_role}' lacks read access."
-            
-    return True, ""
+    sec_ctx = SecurityContext(user_id=user_id, roles=roles)
+    is_authorized = sec_ctx.authorize_action(required_action)
+    
+    if not is_authorized:
+        raise PermissionError(
+            f"SECURITY VIOLATION: User '{user_id}' with roles {roles} "
+            f"is NOT authorized to perform action '{required_action}'."
+        )
+    
+    return {"authorized": True, "user_id": user_id, "action": required_action}
