@@ -1,32 +1,51 @@
 import os
 import re
+import sys
 import uuid
 import json
 import sqlite3
+import logging
 from typing import Optional, List, Dict, Any
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from starlette.routing import Mount
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MCP_FINAL_DIR = os.path.join(BASE_DIR, "MCP_final")
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
+if MCP_FINAL_DIR not in sys.path:
+    sys.path.insert(0, MCP_FINAL_DIR)
+
+# --- FastMCP Server Integration ---
+try:
+    from MCP_final.mcp_tools import app as ncedc_mcp_app
+except Exception as e:
+    logging.warning(f"Could not load FastMCP app from MCP_final.mcp_tools: {e}")
+    ncedc_mcp_app = None
+
+# --- StateGraph Imports ---
 try:
     from state_graph.billing_dispute_graph import build_dispute_graph, dispute_graph
 except Exception:
     dispute_graph = None
 
 try:
-    from state_graph.fault_tolerant_outage_graph import outage_graph
+    from state_graph.outage_graph import outage_graph
 except Exception:
     outage_graph = None
 
 try:
-    from state_graph.priority_power_graph import priority_power_graph
+    from state_graph.priority_power_lats import priority_power_graph
 except Exception:
     priority_power_graph = None
 
 
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tickets.db")
+DB_PATH = os.path.join(BASE_DIR, "tickets.db")
+
 
 def init_db():
     conn = sqlite3.connect(DB_PATH)
@@ -58,14 +77,30 @@ def init_db():
     conn.close()
 
 
+# Build Starlette routes for MCP sub-app if present
+routes = []
+if ncedc_mcp_app is not None:
+    try:
+        mcp_subapp = ncedc_mcp_app.streamable_http_app()
+        routes.append(Mount("/mcp", app=mcp_subapp))
+        logging.info("Attached MCP Streamable HTTP subapp to Starlette routes at /mcp")
+    except Exception as e:
+        logging.error(f"Failed to attach FastMCP routes: {e}")
+
+
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(fastapi_app: FastAPI):
     init_db()
-    yield
+    if ncedc_mcp_app is not None and hasattr(ncedc_mcp_app, "session_manager"):
+        async with ncedc_mcp_app.session_manager.run():
+            yield
+    else:
+        yield
 
 
 app = FastAPI(
     title="Utility Operations Multi-Agent Platform Gateway",
+    routes=routes,
     lifespan=lifespan
 )
 
@@ -100,7 +135,6 @@ async def process_chat(req: ChatMessageRequest):
     thread_id = req.thread_id or f"chat_{uuid.uuid4().hex[:8]}"
     msg = req.message.lower()
 
-    # Extract any currency / numbers from message
     found_nums = re.findall(r"\$?\b\d+(?:,\d{3})*(?:\.\d+)?\b", req.message)
     clean_nums = []
     for n in found_nums:
@@ -114,7 +148,6 @@ async def process_chat(req: ChatMessageRequest):
     is_dispute = any(k in msg for k in ["billed", "charged", "bill", "usage", "dispute", "refund", "fix", "wrong", "anomaly", "credit", "zero"])
     is_high_value = max_amount > 1000.0 or any(k in msg for k in ["factory", "plant", "commercial", "expensive"])
 
-    # High-Value Dispute -> Tree of Thoughts -> HITL Pause
     if is_dispute and (is_high_value or max_amount > 0):
         dispute_val = max_amount if max_amount > 0 else 45000.0
         proposed_adj = round(dispute_val * 0.964, 2)
@@ -135,7 +168,6 @@ async def process_chat(req: ChatMessageRequest):
             "requires_approval": True
         }
 
-    # Standard Tariff Inquiry
     if any(k in msg for k in ["rate", "peak", "tariff", "kwh", "cost", "price", "residential"]):
         return {
             "thread_id": thread_id,
@@ -144,7 +176,6 @@ async def process_chat(req: ChatMessageRequest):
             "requires_approval": False
         }
 
-    # General Account Inquiries
     return {
         "thread_id": thread_id,
         "reply": f"Your inquiry regarding account {req.account_id} has been processed under standard utility policy. How else may I assist you today?",

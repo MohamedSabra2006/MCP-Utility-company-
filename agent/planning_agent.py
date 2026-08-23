@@ -4,12 +4,22 @@ Runs alongside the existing Memory/RAG agent without modifying the RAG code path
 Integrates task execution with Grounded Environment feedback, Self-Refine, and Reflexion.
 """
 
+import os
+import sys
 from typing import Dict, Any, List
+
+# Ensure project root is in sys.path
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
+
 from langchain_core.language_models.chat_models import BaseChatModel
 
 from planning.environment import Environment
 from planning.self_refine import reflect_and_refine, ReflectionResult
 from planning.reflexion import reflexion, ReflexionResult
+
+DEFAULT_DB_PATH = os.path.join(BASE_DIR, "ncedc_utility.db")
 
 
 class NCEDCPlanningAgent:
@@ -18,7 +28,7 @@ class NCEDCPlanningAgent:
     applying grounded safety checks, and running self-correction loops.
     """
 
-    def __init__(self, llm: BaseChatModel, db_path: str = "db/ncedc.db"):
+    def __init__(self, llm: BaseChatModel, db_path: str = DEFAULT_DB_PATH):
         self.llm = llm
         self.db_path = db_path
         self.environment = Environment(db_path=db_path)
@@ -31,7 +41,7 @@ class NCEDCPlanningAgent:
         return reflect_and_refine(
             goal=goal,
             draft=initial_draft,
-            llm=self.llm
+            llm=self.llm,
         )
 
     def run_reflexion_subtask(self, task_prompt: str, max_trials: int = 3) -> ReflexionResult:
@@ -44,7 +54,7 @@ class NCEDCPlanningAgent:
             llm=self.llm,
             environment=self.environment,
             max_trials=max_trials,
-            memory_size=3
+            memory_size=3,
         )
 
 
